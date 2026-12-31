@@ -21,6 +21,11 @@ final class SocialPreview
 {
     public static function register_hooks(): void
     {
+        // Custom SEO title / saved title templates drive the <title> element.
+        add_filter('pre_get_document_title', [self::class, 'filter_document_title'], 15);
+        // Pulse prints its own canonical, so core's must not print a second one.
+        add_action('wp', [self::class, 'remove_core_canonical']);
+
         // Extend WP core's robots tag via filter — merges into one <meta name="robots"> tag.
         add_filter('wp_robots', [self::class, 'filter_robots']);
 
@@ -33,6 +38,42 @@ final class SocialPreview
         // Analytics (GA4 / GTM) — enqueued via wp_enqueue_scripts so the tags
         // are registered through WordPress instead of echoed inline in wp_head.
         add_action('wp_enqueue_scripts', [self::class, 'enqueue_analytics']);
+    }
+
+    public static function filter_document_title(string $title): string
+    {
+        if (is_admin() || is_feed() || SeoEnvironment::other_seo_active() || !is_singular()) {
+            return $title;
+        }
+
+        $post = get_queried_object();
+        if (!$post instanceof \WP_Post) {
+            return $title;
+        }
+
+        $custom = (string) get_post_meta($post->ID, '_nexora_meta_title', true);
+        if ($custom !== '') {
+            return $custom;
+        }
+
+        // Templates apply only once the site owner has saved them, so existing
+        // titles do not change on their own.
+        if (get_option('nexora_pulse_title_templates', false) === false) {
+            return $title;
+        }
+
+        $templates = TitleTemplates::get();
+        $key       = is_front_page() ? 'home_title' : ($post->post_type === 'page' ? 'page_title' : 'post_title');
+        $resolved  = TitleTemplates::resolve((string) $templates[$key], $post);
+
+        return $resolved !== '' ? $resolved : $title;
+    }
+
+    public static function remove_core_canonical(): void
+    {
+        if (!SeoEnvironment::other_seo_active() && is_singular()) {
+            remove_action('wp_head', 'rel_canonical');
+        }
     }
 
     /**
@@ -271,8 +312,8 @@ final class SocialPreview
         $tags = [];
 
         // <meta name="description"> — the Google search snippet source.
-        if (!empty($data['og_description'])) {
-            $tags[] = self::tag('name', 'description', $data['og_description']);
+        if (!empty($data['meta_description'])) {
+            $tags[] = self::tag('name', 'description', $data['meta_description']);
         }
 
         // <meta name="keywords"> — focus keyword set by user.
@@ -410,15 +451,15 @@ final class SocialPreview
             return [];
         }
 
-        // Priority: Engine (_ncx_seo_data) → Pulse keys → Yoast → AIOSEO → WP fallbacks.
-        $ncx = (array) (get_post_meta($post->ID, '_ncx_seo_data', true) ?: []);
+        // Priority: values saved in Pulse, then other plugins and the shared Engine values, then WP fallbacks.
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post->ID);
 
+        $yoast_title = (string) get_post_meta($post->ID, '_yoast_wpseo_title', true);
         $saved_title = (string) (
+            get_post_meta($post->ID, '_nexora_og_title', true) ?:
             ($ncx['og_title'] ?? '') ?:
             get_post_meta($post->ID, '_nexora_meta_title', true) ?:
-            get_post_meta($post->ID, '_nexora_og_title', true) ?:
-            get_post_meta($post->ID, '_yoast_wpseo_title', true) ?:
-            ''
+            (strpos($yoast_title, '%%') === false ? $yoast_title : '')
         );
 
         // Fall back through global templates → raw post title.
@@ -431,12 +472,10 @@ final class SocialPreview
         $og_title = $saved_title ?: ($template_title ?: get_the_title($post->ID));
 
         $saved_desc = (string) (
-            ($ncx['og_desc'] ?? '') ?:
             get_post_meta($post->ID, '_nexora_meta_desc', true) ?:
-            get_post_meta($post->ID, '_nexora_og_description', true) ?:
             get_post_meta($post->ID, '_yoast_wpseo_metadesc', true) ?:
             get_post_meta($post->ID, '_aioseo_description', true) ?:
-            ''
+            (get_post_meta($post->ID, '_nexora_og_description', true) ? '' : ($ncx['og_desc'] ?? ''))
         );
 
         // Mirror Engine's auto-excerpt fallback. Decode HTML entities (e.g. &hellip;)
@@ -457,7 +496,8 @@ final class SocialPreview
             (string) ($templates[$desc_key] ?? '%excerpt%'),
             $post
         );
-        $og_desc = $saved_desc ?: ($template_desc ?: $auto_excerpt);
+        $meta_desc = $saved_desc ?: ($template_desc ?: $auto_excerpt);
+        $og_desc   = (string) (get_post_meta($post->ID, '_nexora_og_description', true) ?: ($ncx['og_desc'] ?? '') ?: $meta_desc);
 
         $og_image = (string) (
             ($ncx['og_image'] ?? '') ?:
@@ -488,6 +528,7 @@ final class SocialPreview
             'og_type'           => $post->post_type === 'post' ? 'article' : 'website',
             'og_title'          => $og_title,
             'og_description'    => $og_desc,
+            'meta_description'  => $meta_desc,
             'og_url'            => (string) get_permalink($post->ID),
             'og_image'          => $og_image,
             'focus_kw'          => $focus_kw,
@@ -506,6 +547,7 @@ final class SocialPreview
             'og_type'        => 'website',
             'og_title'       => get_bloginfo('name'),
             'og_description' => get_bloginfo('description'),
+            'meta_description' => get_bloginfo('description'),
             'og_url'         => get_home_url(),
             'og_image'       => '',
             'focus_kw'       => '',
@@ -584,7 +626,7 @@ final class SocialPreview
             return [];
         }
 
-        $ncx       = (array) (get_post_meta($post_id, '_ncx_seo_data', true) ?: []);
+        $ncx       = \NexoraPulse\Services\PostSeoMeta::shared((int) $post_id);
         $thumbnail = get_the_post_thumbnail_url($post_id, 'large');
 
         return [
@@ -606,7 +648,7 @@ final class SocialPreview
             return false;
         }
 
-        $ncx = (array) (get_post_meta($post_id, '_ncx_seo_data', true) ?: []);
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post_id);
         $dirty = false;
 
         $map = [
@@ -624,7 +666,7 @@ final class SocialPreview
         }
 
         if ($dirty) {
-            update_post_meta($post_id, '_ncx_seo_data', $ncx);
+            \NexoraPulse\Services\PostSeoMeta::share((int) $post_id, $ncx);
         }
 
         return true;

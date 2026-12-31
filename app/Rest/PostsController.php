@@ -164,9 +164,9 @@ class PostsController extends BaseController
 
         // Link as OG image in both Pulse and Nexora Engine meta keys.
         update_post_meta($post_id, '_nexora_og_image', $url);
-        $ncx = (array) (get_post_meta($post_id, '_ncx_seo_data', true) ?: []);
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post_id);
         $ncx['og_image'] = $url;
-        update_post_meta($post_id, '_ncx_seo_data', $ncx);
+        \NexoraPulse\Services\PostSeoMeta::share((int) $post_id, $ncx);
 
         return $this->success([
             'attachment_id' => $att_id,
@@ -291,8 +291,8 @@ class PostsController extends BaseController
             return $this->error('Post not found.', 404);
         }
 
-        // Read from Nexora Engine (_ncx_seo_data) first, then our own keys, then Yoast/AIOSEO.
-        $ncx = (array) (get_post_meta($post_id, '_ncx_seo_data', true) ?: []);
+        // Pulse's own keys first, then the shared Engine values, then Yoast/AIOSEO.
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post_id);
 
         $meta_title = (string) (
             get_post_meta($post_id, '_nexora_meta_title', true) ?:
@@ -303,7 +303,7 @@ class PostsController extends BaseController
         );
         $meta_desc = (string) (
             get_post_meta($post_id, '_nexora_meta_desc', true) ?:
-            ($ncx['og_desc'] ?? '') ?:
+            (get_post_meta($post_id, '_nexora_og_description', true) ? '' : ($ncx['og_desc'] ?? '')) ?:
             get_post_meta($post_id, '_yoast_wpseo_metadesc', true) ?:
             get_post_meta($post_id, '_aioseo_description', true) ?:
             ''
@@ -340,7 +340,7 @@ class PostsController extends BaseController
             'focus_kw'   => $focus_kw,
             'noindex'    => $noindex,
             'word_count' => str_word_count(wp_strip_all_tags($post->post_content)),
-            'nexora_engine_active' => class_exists('NCX_SEO'),
+            'nexora_engine_active' => \NexoraPulse\Services\SeoEnvironment::engine_active(),
         ]);
     }
 
@@ -361,8 +361,8 @@ class PostsController extends BaseController
         $focus_kw   = $focus_kw !== null ? sanitize_text_field((string) $focus_kw) : null;
         $noindex    = $request->get_param('noindex');
 
-        // Always load _ncx_seo_data so we can sync any changed field in one write.
-        $ncx = (array) (get_post_meta($post_id, '_ncx_seo_data', true) ?: []);
+        // Load the shared values so any changed field is synced in one write.
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post_id);
         $ncx_dirty = false;
 
         if ($meta_title !== null) {
@@ -396,7 +396,7 @@ class PostsController extends BaseController
 
         // Persist Engine sync in a single write.
         if ($ncx_dirty) {
-            update_post_meta($post_id, '_ncx_seo_data', $ncx);
+            \NexoraPulse\Services\PostSeoMeta::share((int) $post_id, $ncx);
         }
 
         // Re-analyze this post to clear any now-resolved issues.

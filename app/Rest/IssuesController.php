@@ -191,10 +191,10 @@ class IssuesController extends BaseController
                 }
                 $desc = trim($desc);
 
-                // Write to Nexora Engine's _ncx_seo_data — this is what appears in <head>.
-                $ncx_data = (array) (get_post_meta($post_id, '_ncx_seo_data', true) ?: []);
+                // Save to the shared store (mirrored to Nexora Engine when active).
+                $ncx_data = \NexoraPulse\Services\PostSeoMeta::shared((int) $post_id);
                 $ncx_data['og_desc'] = $desc;
-                update_post_meta($post_id, '_ncx_seo_data', $ncx_data);
+                \NexoraPulse\Services\PostSeoMeta::share((int) $post_id, $ncx_data);
 
                 // Also write to our own key and Yoast for compatibility.
                 update_post_meta($post_id, '_nexora_meta_desc', $desc);

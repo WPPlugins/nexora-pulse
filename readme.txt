@@ -1,28 +1,32 @@
-=== Nexora Pulse – Complete SEO Plugin ===
+=== Nexora Pulse – SEO & Index Checker for Search Console ===
 Contributors: auralogics
-Tags: seo, xml sitemap, schema, google search console, core web vitals
+Tags: seo, google search console, xml sitemap, schema, redirects
 Requires at least: 6.0
-Tested up to: 7.1
-Stable tag: 1.0.1
+Tested up to: 7.2
+Stable tag: 1.0.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress SEO plugin: Google Search Console, on-page & technical SEO audits, XML sitemap, schema, internal linking, and Core Web Vitals.
+Find out why pages are not indexed and what to fix next, using your own Google Search Console data. Free SEO audit, sitemap and schema.
 
 == Description ==
 
-Nexora Pulse is a complete SEO plugin for WordPress that helps you improve Google rankings, fix indexing issues, optimize on-page SEO, audit technical SEO, manage your XML sitemap and robots.txt, output schema markup, monitor Core Web Vitals, strengthen internal linking, and analyze Google Search Console data — all from one dashboard.
+**Why is that page not showing on Google?** Nexora Pulse answers from your own Search Console data: which pages are indexed, which are not, the reason Google gives, and what to fix first.
+
+It is also a full SEO toolkit: on-page and technical audits, XML sitemap, robots.txt, schema markup, redirects, internal linking and Core Web Vitals. Every feature is free.
+
+Already using Yoast, Rank Math or AIOSEO? Keep it. Pulse detects it and runs in analysis-only mode, so you get the diagnostics without duplicate meta tags.
 
 **What makes Nexora Pulse different.** Most SEO plugins stop at settings and a green light, scoring your pages against static rules. Pulse connects to your own Google Search Console and PageSpeed data and tells you what to fix next based on how your site is *actually* performing in search — real indexing status, real clicks and impressions, real Core Web Vitals from Chrome users. It is a data-driven SEO assistant, not just a checklist.
 
 Whether you run a personal blog, a business website, a content publication, an agency client site, or a larger enterprise site, Pulse gives you actionable SEO recommendations grounded in your own search data.
 
-## On-Page SEO Analyzer
+= On-Page SEO Analyzer =
 
 Scans every post and page for on-page SEO issues: meta titles, meta descriptions, headings, content readability, and keyword usage. Each page gets an SEO score so you know exactly where to focus first.
 
-## Google Search Console Integration
+= Google Search Console Integration =
 
 Connect your own Google Search Console account to monitor your real search performance inside WordPress:
 
@@ -34,51 +38,51 @@ Connect your own Google Search Console account to monitor your real search perfo
 
 It is your Search Console data, surfaced where you actually work.
 
-## Google Index Coverage & Index Health (Index Doctor)
+= Google Index Coverage & Index Health (Index Doctor) =
 
 See which pages are search-ready and which ones need attention. The Index Doctor uses the Search Console URL Inspection API to tell you *why* specific pages are not getting indexed (crawled — currently not indexed, excluded, discovered — not indexed, and more) and detects systemic patterns across your site.
 
-## Technical SEO Audit
+= Technical SEO Audit =
 
 Run a full technical SEO audit of your site — crawlability, indexability, metadata coverage, canonical setup, and structural issues — and get a prioritized list of what to fix.
 
-## XML Sitemap Manager
+= XML Sitemap Manager =
 
 Generate and manage a clean XML sitemap so search engines can discover and crawl every important page on your WordPress site.
 
-## Robots.txt Editor
+= Robots.txt Editor =
 
 Edit and manage your robots.txt directly from the dashboard to control how search engines crawl your site.
 
-## Schema Markup (Structured Data / JSON-LD)
+= Schema Markup (Structured Data / JSON-LD) =
 
 Automatically generates Schema.org structured data (JSON-LD) — Article/BlogPosting and BreadcrumbList — to help search engines understand your content and improve eligibility for rich results.
 
-## Meta Titles, Descriptions & Social Tags
+= Meta Titles, Descriptions & Social Tags =
 
 Set global title and meta description templates, and output clean canonical URLs, Open Graph tags, and Twitter Card tags so your pages look right in search results and on social media.
 
-## Internal Link Analyzer (Neural Links)
+= Internal Link Analyzer (Neural Links) =
 
 Maps the internal link graph of your whole site. Spot orphan pages, weak link clusters, and internal-linking opportunities at a glance to spread ranking strength across your content.
 
-## Duplicate Content Checker (Originality)
+= Duplicate Content Checker (Originality) =
 
 Finds duplicate and near-duplicate content across your site before it hurts your rankings.
 
-## Core Web Vitals & PageSpeed
+= Core Web Vitals & PageSpeed =
 
 Add a free PageSpeed Insights API key to pull real-user Core Web Vitals — LCP, INP, CLS, and TTFB — straight from Chrome field data, alongside lab performance scores.
 
-## Redirect Manager
+= Redirect Manager =
 
 Create and manage 301 and 302 redirects from a clean interface to preserve link equity and fix broken URLs.
 
-## Image SEO
+= Image SEO =
 
 Audits image alt text, file sizes, and file names so your media helps your SEO instead of slowing your pages down.
 
-## SEO Plugin Migration & Compatibility Center
+= SEO Plugin Migration & Compatibility Center =
 
 Already running another SEO plugin? Pulse detects Yoast SEO, Rank Math, All in One SEO, SEOPress, and more. It runs in a safe analysis-only mode so it never creates duplicate meta tags, and it shows you exactly what it found and how much of your existing SEO data is ready to migrate.
 
@@ -190,7 +194,7 @@ Yes. Add your own free PageSpeed Insights API key and Pulse pulls real-user Core
 Yes. Pulse analyzes the fully rendered content of any page — including WooCommerce product and shop pages, and pages built with Elementor, Gutenberg, or any other builder. It works at the page level, so there is no special setup required.
 
 = Does the plugin send my data to external servers? =
-No. Nexora Pulse does not route any data through Auralogics Labs servers. The only external calls are to your own Google Search Console and PageSpeed Insights accounts, using your own credentials, and only after you explicitly connect them.
+No. Nexora Pulse does not route any data through Auralogics Labs servers. It only talks to Google Search Console and PageSpeed Insights with your own credentials after you connect them, and adds the Google Tag Manager or Analytics script to your pages only if you enter your own ID.
 
 = Is Nexora Pulse free? =
 Yes. Every feature in this release is free, including Google Search Console and Core Web Vitals.
@@ -221,6 +225,15 @@ Yes. Pulse analyzes the rendered content of any builder or block editor.
 
 == Changelog ==
 
+= 1.0.2 =
+* Fixed: custom SEO titles and saved title templates now appear in the page title.
+* Fixed: pages could print two canonical tags.
+* Fixed: a social description could replace the search meta description.
+* Fixed: current Nexora Engine Pro was not detected, which could duplicate social tags.
+* Fixed: some SEO issue texts named the wrong plugin.
+* Tested with WordPress 7.2.
+* Clearer plugin name and description.
+
 = 1.0.1 =
 * Refreshed the plugin listing: clearer, keyword-led description, an expanded FAQ, and an updated icon, banner, and screenshots.
 * Updated the display name to "Nexora Pulse – Complete SEO Plugin".
@@ -236,6 +249,9 @@ First public release of Nexora Pulse.
 * Performance: indexed database tables and batched background scanning for large sites.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fixes custom SEO titles not appearing and duplicate canonical tags. Recommended for everyone.
 
 = 1.0.1 =
 Listing and documentation refresh only. No functional changes — safe to update.

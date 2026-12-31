@@ -462,7 +462,7 @@ final class IndexInspector
         $age_days    = $modified_ts ? (time() - $modified_ts) / DAY_IN_SECONDS : 0;
 
         // Has handcrafted meta description?
-        $ncx_data    = (array) (get_post_meta($post->ID, '_ncx_seo_data', true) ?: []);
+        $ncx_data    = \NexoraPulse\Services\PostSeoMeta::shared((int) $post->ID);
         $has_meta    = !empty($ncx_data['og_desc'] ?? '')
             || !empty(get_post_meta($post->ID, '_nexora_meta_desc', true))
             || !empty(get_post_meta($post->ID, '_yoast_wpseo_metadesc', true));

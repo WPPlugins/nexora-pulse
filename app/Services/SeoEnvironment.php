@@ -125,7 +125,7 @@ final class SeoEnvironment
      */
     public static function engine_active(): bool
     {
-        return class_exists('NCX_SEO');
+        return class_exists('NEXENG_SEO_Pro');
     }
 
     /**

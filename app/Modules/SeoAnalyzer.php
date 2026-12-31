@@ -209,7 +209,7 @@ final class SeoAnalyzer
         $issues = [];
         $title  = get_the_title($post);
 
-        $ncx_seo_data = (array) (get_post_meta($post->ID, '_ncx_seo_data', true) ?: []);
+        $ncx_seo_data = \NexoraPulse\Services\PostSeoMeta::shared((int) $post->ID);
         $meta_title = (string) (
             ($ncx_seo_data['og_title'] ?? '') ?:
             get_post_meta($post->ID, '_nl_meta_title', true) ?:       // Nexora Engine native field
@@ -238,13 +238,13 @@ final class SeoAnalyzer
 
         if (empty($meta_desc)) {
             $issues[] = $this->make_issue('metadata', 'missing_meta_desc', 'Missing Meta Description', 'high',
-                'This page has no meta description. Nexora Engine will auto-generate one from the post content, but auto-generated descriptions are often too long or irrelevant.',
+                'This page has no meta description and no excerpt, so search engines will pick their own snippet from the page text.',
                 'Add a hand-crafted meta description between 120–155 characters using the SEO Meta Editor.'
             );
         } elseif (empty($saved_desc) && !empty($auto_excerpt)) {
-            // Engine is outputting an auto-excerpt — this is not ideal but not critical.
+            // An auto-excerpt is being output — this is not ideal but not critical.
             $issues[] = $this->make_issue('metadata', 'auto_generated_desc', 'Meta Description is Auto-Generated', 'medium',
-                'No custom meta description is set. Nexora Engine is using the post excerpt automatically, which is often too long or off-topic for search snippets.',
+                'No custom meta description is set, so the post excerpt is used automatically. It is often too long or off-topic for a search snippet.',
                 'Set a focused, hand-written meta description between 120–155 characters using the SEO Meta Editor.'
             );
         } elseif (strlen($meta_desc) > 160) {

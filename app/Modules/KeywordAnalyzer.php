@@ -211,7 +211,7 @@ final class KeywordAnalyzer
 
     private function resolve_focus_keyword(WP_Post $post): string
     {
-        $ncx = (array) (get_post_meta($post->ID, '_ncx_seo_data', true) ?: []);
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post->ID);
         return (string) (
             ($ncx['focus_kw'] ?? '')
             ?: get_post_meta($post->ID, '_nexora_focus_kw', true)
@@ -222,7 +222,7 @@ final class KeywordAnalyzer
 
     private function resolve_meta_title(WP_Post $post): string
     {
-        $ncx = (array) (get_post_meta($post->ID, '_ncx_seo_data', true) ?: []);
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post->ID);
         return (string) (
             ($ncx['og_title'] ?? '')
             ?: get_post_meta($post->ID, '_nexora_meta_title', true)
@@ -233,7 +233,7 @@ final class KeywordAnalyzer
 
     private function resolve_meta_desc(WP_Post $post): string
     {
-        $ncx = (array) (get_post_meta($post->ID, '_ncx_seo_data', true) ?: []);
+        $ncx = \NexoraPulse\Services\PostSeoMeta::shared((int) $post->ID);
         return (string) (
             ($ncx['og_desc'] ?? '')
             ?: get_post_meta($post->ID, '_nexora_meta_desc', true)
